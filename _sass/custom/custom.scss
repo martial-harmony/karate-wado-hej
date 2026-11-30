@@ -148,3 +148,42 @@ html[data-fs="large"]  { font-size: 118% !important; }
     }
   }
 }
+
+// ---------- Back-to-top button ----------
+// Sits just above the text-size control (bottom-right).
+.back-to-top {
+  position: fixed;
+  right: 0.75rem;
+  bottom: 4.75rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #fff;
+  color: inherit;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+
+  @media (prefers-color-scheme: dark) {
+    background: #27262b;
+  }
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
