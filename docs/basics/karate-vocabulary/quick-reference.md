@@ -34,6 +34,7 @@ permalink: /docs/basics/karate-vocabulary/quick-reference/
 
 ## Important Distinctions – 重要术语辨析
 
+These terms are easy to confuse. Understanding the differences between them will help you follow your instructor's instructions and understand karate techniques more accurately.
 这些术语容易混淆。理解它们之间的区别，有助于更准确地理解教练的指令和空手道技术。
 
 | Term A | Term B | Difference |
