@@ -6,7 +6,7 @@ nav_order: 1
 permalink: /docs/basics/kyu-grading/8-kyu/
 ---
 
-# 8 Kyu – Red Belt – 8级 红带
+# 🟥 8 Kyu – Red Belt – 8级 红带
 {: .no_toc }
 
 **Legend:** **[M]** = Mon grad · Ch = Chūdan (middle) · J = Jōdan (upper) · G = Gedan (lower)

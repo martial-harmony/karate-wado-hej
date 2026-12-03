@@ -6,7 +6,7 @@ nav_order: 7
 permalink: /docs/basics/kyu-grading/2-kyu/
 ---
 
-# 2 Kyu – Brown Belt – 2级 棕带
+# 🟫 2 Kyu – Brown Belt – 2级 棕带
 {: .no_toc }
 
 **Legend:** **[M]** = Mon grad · Ch = Chūdan (middle) · J = Jōdan (upper) · G = Gedan (lower)

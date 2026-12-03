@@ -6,7 +6,7 @@ nav_order: 4
 permalink: /docs/basics/kyu-grading/5-kyu/
 ---
 
-# 5 Kyu – Green Belt – 5级 绿带
+# 🟩 5 Kyu – Green Belt – 5级 绿带
 {: .no_toc }
 
 **Legend:** **[M]** = Mon grad · Ch = Chūdan (middle) · J = Jōdan (upper) · G = Gedan (lower)

@@ -11,14 +11,14 @@ permalink: /docs/basics/kyu-grading/
 
 The techniques required for each kyu grade (8 kyu to 1 kyu), shown in five languages. Choose a belt below, or use the menu on the left.
 
-1. [8 Kyu – Red Belt – 8级 红带]({{ '/docs/basics/kyu-grading/8-kyu/' | relative_url }})
-2. [7 Kyu – Yellow Belt – 7级 黄带]({{ '/docs/basics/kyu-grading/7-kyu/' | relative_url }})
-3. [6 Kyu – Orange Belt – 6级 橙带]({{ '/docs/basics/kyu-grading/6-kyu/' | relative_url }})
-4. [5 Kyu – Green Belt – 5级 绿带]({{ '/docs/basics/kyu-grading/5-kyu/' | relative_url }})
-5. [4 Kyu – Blue Belt – 4级 蓝带]({{ '/docs/basics/kyu-grading/4-kyu/' | relative_url }})
-6. [3 Kyu – Brown Belt – 3级 棕带]({{ '/docs/basics/kyu-grading/3-kyu/' | relative_url }})
-7. [2 Kyu – Brown Belt – 2级 棕带]({{ '/docs/basics/kyu-grading/2-kyu/' | relative_url }})
-8. [1 Kyu – Brown Belt – 1级 棕带]({{ '/docs/basics/kyu-grading/1-kyu/' | relative_url }})
+1. [🟥 8 Kyu – Red Belt – 8级 红带]({{ '/docs/basics/kyu-grading/8-kyu/' | relative_url }})
+2. [🟨 7 Kyu – Yellow Belt – 7级 黄带]({{ '/docs/basics/kyu-grading/7-kyu/' | relative_url }})
+3. [🟧 6 Kyu – Orange Belt – 6级 橙带]({{ '/docs/basics/kyu-grading/6-kyu/' | relative_url }})
+4. [🟩 5 Kyu – Green Belt – 5级 绿带]({{ '/docs/basics/kyu-grading/5-kyu/' | relative_url }})
+5. [🟦 4 Kyu – Blue Belt – 4级 蓝带]({{ '/docs/basics/kyu-grading/4-kyu/' | relative_url }})
+6. [🟫 3 Kyu – Brown Belt – 3级 棕带]({{ '/docs/basics/kyu-grading/3-kyu/' | relative_url }})
+7. [🟫 2 Kyu – Brown Belt – 2级 棕带]({{ '/docs/basics/kyu-grading/2-kyu/' | relative_url }})
+8. [🟫 1 Kyu – Brown Belt – 1级 棕带]({{ '/docs/basics/kyu-grading/1-kyu/' | relative_url }})
 
 > **Source:** This page is based on the WIKF Sweden *Kyu Graderingskompendium* (September 2016). Original document: [WIKF SWEDEN – KYU GRADERINGKOMPENDIUM (PDF)](https://kemwadojo.nu/doc/WIKF%20SWEDEN%20-%20KYU%20GRADERINGKOMPENDIUM.pdf)
 >

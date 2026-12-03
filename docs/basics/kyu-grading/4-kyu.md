@@ -6,7 +6,7 @@ nav_order: 5
 permalink: /docs/basics/kyu-grading/4-kyu/
 ---
 
-# 4 Kyu – Blue Belt – 4级 蓝带
+# 🟦 4 Kyu – Blue Belt – 4级 蓝带
 {: .no_toc }
 
 **Legend:** **[M]** = Mon grad · Ch = Chūdan (middle) · J = Jōdan (upper) · G = Gedan (lower)

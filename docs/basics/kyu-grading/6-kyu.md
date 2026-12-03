@@ -6,7 +6,7 @@ nav_order: 3
 permalink: /docs/basics/kyu-grading/6-kyu/
 ---
 
-# 6 Kyu – Orange Belt – 6级 橙带
+# 🟧 6 Kyu – Orange Belt – 6级 橙带
 {: .no_toc }
 
 **Legend:** **[M]** = Mon grad · Ch = Chūdan (middle) · J = Jōdan (upper) · G = Gedan (lower)

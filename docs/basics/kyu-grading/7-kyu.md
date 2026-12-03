@@ -6,7 +6,7 @@ nav_order: 2
 permalink: /docs/basics/kyu-grading/7-kyu/
 ---
 
-# 7 Kyu – Yellow Belt – 7级 黄带
+# 🟨 7 Kyu – Yellow Belt – 7级 黄带
 {: .no_toc }
 
 **Legend:** **[M]** = Mon grad · Ch = Chūdan (middle) · J = Jōdan (upper) · G = Gedan (lower)
