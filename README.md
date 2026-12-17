@@ -172,3 +172,17 @@ The deployment GitHub Actions workflow is heavily based on GitHub's mixed-party 
 [MIT License]: https://en.wikipedia.org/wiki/MIT_License
 [starter workflows]: https://github.com/actions/starter-workflows/blob/main/pages/jekyll.yml
 [actions/starter-workflows]: https://github.com/actions/starter-workflows/blob/main/LICENSE
+
+## Learn & Play
+
+The page at `/play/` uses the five-column tables under Fundamental Terms
+(Romaji, English, Svenska, 日本語, 中文). Edit those tables to update the
+flashcards and quizzes on the next build. Quick Reference is excluded.
+To add a movement, use the exact Romaji spelling as a key in
+`assets/play/motion.js`. Check the side view with an instructor.
+
+To smoke-test a build, open Learn & Play from Home. Replay a movement at
+half speed, miss one question, finish the round and review the mistake.
+Reload to check the best score. Try a topic in the vocabulary quiz and
+reveal a flashcard in each language. Scores stay in browser storage
+and are separate for each hostname.

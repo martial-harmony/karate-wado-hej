@@ -1,0 +1,58 @@
+---
+title: Learn & Play
+layout: null
+permalink: /play/
+nav_order: 3
+search_exclude: true
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn &amp; Play · Wadō-ryū</title>
+<link rel="stylesheet" href="{{ '/assets/play/style.css' | relative_url }}">
+<script defer src="{{ '/assets/play/motion.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/game.js' | relative_url }}"></script>
+</head>
+<body>
+<header>
+  <a href="{{ '/' | relative_url }}">← Wadō-ryū beginners</a>
+  <select id="language" aria-label="Translation language">
+    <option value="1">English</option><option value="2">Svenska</option><option value="4">中文</option>
+  </select>
+</header>
+<main>
+<h1>Learn &amp; Play</h1>
+<nav aria-label="Practice mode">
+  <button id="moves">Guess the move</button>
+  <button id="words">Vocabulary quiz</button>
+  <button id="study">Flashcards</button>
+</nav>
+<select id="topic" aria-label="Vocabulary topic" hidden><option value="">All topics</option></select>
+<section>
+  <div class="scene">
+    <canvas width="840" height="760" role="img" aria-label="Side view of a karate movement"></canvas>
+    <div id="card"></div>
+    <div id="controls"><button id="replay">↻ Replay</button> <button id="speed" aria-pressed="false">½ speed</button></div>
+  </div>
+  <article>
+    <div id="stats"></div>
+    <progress aria-label="Round progress"></progress>
+    <h2 tabindex="-1"></h2>
+    <div id="choices"></div>
+    <p role="status"></p>
+    <div id="actions"></div>
+  </article>
+</section>
+<footer>Movements are simplified study aids. Follow your instructor for technique. <span id="record"></span></footer>
+<noscript>Enable JavaScript to practise.</noscript>
+</main>
+{% assign topics = site.pages | where: "parent", "Fundamental Terms" | sort: "nav_order" %}
+{% for topic in topics %}
+{% unless topic.path contains 'quick-reference' %}
+<template data-topic="{{ topic.title | escape }}">{{ topic.content | markdownify }}</template>
+{% endunless %}
+{% endfor %}
+</body>
+</html>
