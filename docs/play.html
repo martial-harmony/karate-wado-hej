@@ -15,6 +15,8 @@ search_exclude: true
 <script defer src="{{ '/assets/play/motion.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/play/cues.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/play/drawing.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/front.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/syllabus.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/play/game.js' | relative_url }}"></script>
 </head>
 <body>
@@ -33,6 +35,12 @@ search_exclude: true
   <button id="words">Vocabulary quiz</button>
   <button id="study">Flashcards</button>
 </nav>
+<div id="browse">
+  <label for="collection">Explore</label>
+  <select id="collection" aria-label="Movement collection"><option value="">All movements</option></select>
+  <span id="count"></span>
+  <a id="source" hidden>View syllabus →</a>
+</div>
 <select id="topic" aria-label="Vocabulary topic" hidden><option value="">All topics</option></select>
 <div id="grading" hidden>
   <select id="belt" aria-label="Belt level"></select>
@@ -42,7 +50,12 @@ search_exclude: true
 <section>
   <div class="scene">
     <div id="animation">
-      <canvas width="1280" height="880" role="img" aria-label="Side view of a karate movement"></canvas>
+      <div id="sequence" hidden>
+        <span id="sequenceName"></span>
+        <button id="playAll">Play sequence</button>
+        <div id="clips" aria-label="Practise each movement separately"></div>
+      </div>
+      <canvas width="1280" height="880" role="img" aria-label="Karate movement"></canvas>
       <div id="controls">
         <button id="replay">Play</button>
         <input id="timeline" type="range" min="0" max="3" step="0.01" value="2" aria-label="Movement position">
@@ -68,6 +81,7 @@ search_exclude: true
       <h2 id="question" tabindex="-1"></h2>
       <div id="choices"></div>
       <p role="status"></p>
+      <div id="reviewClips"></div>
       <div id="actions"></div>
     </div>
   </article>

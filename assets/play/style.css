@@ -16,8 +16,8 @@ nav button{background:transparent}
 #belt{border-left:12px solid var(--belt)}
 #syllabus{margin-left:auto}
 section{display:grid;grid-template-columns:55% 45%;border:1px solid #dedcd2;border-radius:22px;overflow:hidden;background:white;box-shadow:0 12px 30px #182c3809}
-.scene{background:#f1e7d4;display:grid;place-items:center;min-height:320px;min-width:0}
-#animation{background:#152936;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center}
+.scene{background:#f1e7d4;display:grid;grid-template-columns:100%;place-items:center;min-height:320px;min-width:0}
+#animation{min-width:0;background:#152936;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center}
 canvas{width:100%;display:block}
 #controls{padding:14px;color:#fff}
 #controls button,header select{font-size:14px;padding:9px 13px}
@@ -68,3 +68,36 @@ footer{padding:18px 0;color:#52636b;font-size:14px;flex-wrap:wrap}
   #card{padding:15px}
   #card small{font-size:17px}
 }
+#browse,#clips{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#browse{margin-bottom:16px;font-size:15px}
+#browse label{font-weight:650}
+#count{color:#52636b}
+#source{margin-left:auto}
+#sequence{width:100%;padding:12px 16px 8px;color:white}
+#sequenceName{font-weight:600;margin-right:12px}
+#clips button{color:inherit;background:#ffffff0b;border-color:#ffffff50}
+#clips button[aria-pressed=true]{background:#e0f3ed;color:#074b4c}
+body:not([data-mode=explore]) #sequence{display:none}
+#translation{font-size:clamp(22px,2.1vw,30px)}
+@media(max-width:850px) and (min-height:600px){
+  [data-mode=explore] section{overflow:clip}
+  [data-mode=explore] .scene{position:sticky;top:0;align-self:start;z-index:1}
+  [data-mode=explore] canvas{max-height:34vh;object-fit:contain}
+  [data-mode=explore] #sequence{padding:7px 8px 0}
+  [data-mode=explore] #sequenceName{font-size:13px}
+  [data-mode=explore] #clips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  [data-mode=explore] #clips button{flex:none;padding:6px;font-size:12px}
+  [data-mode=explore] #playAll{font-size:12px;padding:6px;margin-bottom:6px}
+}
+#clips{gap:6px}
+#clips button{font-size:14px;padding:8px}
+#technique{text-overflow:ellipsis}
+@media(max-width:850px){
+  #browse{font-size:13px;gap:7px 10px}
+  #collection{padding:9px 6px}
+  #browse label{display:none}
+  #source{margin-left:0}
+}
+#playAll{margin-bottom:10px;font-size:14px;background:#006f74;color:white}
+#reviewClips:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#reviewClips button{font-size:14px;padding:8px;color:#075d61}

@@ -199,3 +199,21 @@ browser, then run the following against a local Jekyll preview. Set
 ```sh
 python _tests/play.py http://localhost:4000/karate-wado-hej/
 ```
+
+### Illustrated syllabus entries
+
+In Move explorer, select a grade to see the illustrated subset of its table.
+Use Play sequence to study the clips in order, or select a numbered clip.
+Each clip starts independently. Transitions and partner work require instructor guidance.
+The overhead foot diagrams show stance width and toe direction. On kick diagrams
+the red dot traces the kicking foot and the dark footprint shows the supporting foot.
+
+Front-view poses are in `assets/play/front.js`. Additional side-view poses and
+the mapping from syllabus spellings to clips are in `assets/play/syllabus.js`.
+Each cue registered through `cue()` includes English, Swedish and Chinese.
+A combination is included only when every part separated by → has a clip.
+Set `peak` to override the default key pose at frame 2 for longer movements.
+
+Link to a vocabulary item with `/play/?move=Kiba-dachi`. Use
+`/play/?grade=7&combination=1` for the first illustrated combination
+in 7 Kyu syllabus order. The existing `?kyu=7` opens the quiz.

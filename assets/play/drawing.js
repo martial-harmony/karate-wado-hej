@@ -153,19 +153,40 @@ function poseAt(move,time) {
   }
   // Interpolate the two segment angles during extension. Linear ankle motion
   // would pull the knee back into the body halfway through the kick.
-  if (move.detail==='foot' && time>=1 && time<=3) {
-    const t=1-Math.abs(2-time)
-    const folded=move.frames[1], extended=move.frames[2]
-    const knee=joint(folded.hip,folded.back,78,-1)
-    const target=joint(extended.hip,extended.back,78,-1)
-    p.backKnee=mix(knee,target,t)
-    const start=angle(knee,folded.back)
-    const end=angle(target,extended.back)
+  const peak=move.peak||2
+  const side=move.kickingLeg||'back'
+  if (move.detail==='foot' && Math.abs(time-peak)<=1) {
+    const t=1-Math.abs(peak-time)
+    const folded=move.frames[peak-1], extended=move.frames[peak]
+    const knee=joint(folded.hip,folded[side],78,-1)
+    const target=joint(extended.hip,extended[side],78,-1)
+    p[side+'Knee']=mix(knee,target,t)
+    const start=angle(knee,folded[side])
+    const end=angle(target,extended[side])
     const delta=Math.atan2(Math.sin(end-start),Math.cos(end-start))
     const rotation=start+delta*t
-    p.back=[p.backKnee[0]+78*Math.cos(rotation),p.backKnee[1]+78*Math.sin(rotation)]
+    p[side]=[p[side+'Knee'][0]+78*Math.cos(rotation),p[side+'Knee'][1]+78*Math.sin(rotation)]
   }
-  p.frontKnee=joint(p.hip,p.front,78,-1)
+  // The roundhouse shin travels out of the side-view plane. Project its
+  // changing horizontal length while the overhead inset shows the turn.
+  if (move.path) {
+    const support=side==='back'?'front':'back'
+    const t=Math.max(0,1-Math.abs(peak-time))
+    const lift=Math.min(1,Math.max(0,2-Math.abs(peak-time)))
+    p[support+'Angle']=lift*(move.path==='arc'?115:165)
+    if (lift>0) {
+      const knee=mix([p.hip[0]+45,p.hip[1]-31],mix(p.hip,p[side],.5),t)
+      p[side+'Knee']=mix(joint(p.hip,p[side],78,-1),knee,lift)
+      if (move.path==='arc') {
+        const folded=move.frames[peak-1][side],end=move.frames[peak][side]
+        const swing=(1-Math.cos(t*Math.PI))/2
+        p[side]=mix(folded,end,swing)
+        p[side][1]-=22*Math.sin(t*Math.PI)
+        p[side+'Angle']=170+178*t
+      }
+    }
+  }
+  p.frontKnee ??= joint(p.hip,p.front,78,-1)
   p.backKnee ??= joint(p.hip,p.back,78,-1)
   return p
 }
@@ -191,14 +212,26 @@ function highlight(a,b) {
   ctx.stroke()
 }
 function draw(move,time) {
-  const p=poseAt(move,time)
   ctx.drawImage(background,0,0,640,440)
+  if (move.view==="front") return drawFront(move,time)
+  const p=poseAt(move,time)
+  const peak=move.peak||2
   place([p.hip[0],384],0,()=>{
     ctx.scale(1,.065)
     dot([0,0],152,'#6a482f48')
   })
   function leg(side,far) {
-    foot(p[side],p[side+'Angle'])
+    if (move.path && side!==(move.kickingLeg||'back')) {
+      // The supporting foot pivots on the floor, never in the vertical plane.
+      place(p[side],0,()=>{
+        const width=Math.cos(p[side+'Angle']*Math.PI/180)
+        // Retain the toe box when the support foot points toward the viewer.
+        dot([0,5],11,ink)
+        dot([0,5],9,skin)
+        ctx.scale(width,1)
+        foot([0,0],0)
+      })
+    } else foot(p[side],p[side+'Angle'])
     cloth(p.hip,p[side+'Knee'],p[side],true,far)
   }
   function arm(side,far) {
@@ -209,15 +242,16 @@ function draw(move,time) {
     cloth(root,elbow,wrist,false,far)
   }
   arm('far',true)
-  leg('front',true)
-  leg('back',false)
+  const nearLeg=move.kickingLeg||'back'
+  leg(nearLeg==='front'?'back':'front',true)
+  leg(nearLeg,false)
   torso(p)
   arm('near',false)
   // A magnified view distinguishes the palm, fingertips and fist on small screens.
-  if (move.detail && Math.abs(time-2)<.48) {
+  if (move.detail && Math.abs(time-peak)<.48) {
     const center=[534,89]
     ctx.save()
-    ctx.globalAlpha=Math.min(1,(.48-Math.abs(time-2))*5)
+    ctx.globalAlpha=Math.min(1,(.48-Math.abs(time-peak))*5)
     dot(center,71,white)
     dot(center,68,accent)
     dot(center,65,'#fbf2da')
@@ -228,7 +262,7 @@ function draw(move,time) {
         hand([-10,move.hand==='palm'?9:0],0,move.hand)
       } else {
         ctx.scale(2.3,2.3)
-        foot([-6,0],p.backAngle)
+        foot([-6,0],p[nearLeg+"Angle"])
       }
     })
     ctx.restore()
@@ -236,5 +270,43 @@ function draw(move,time) {
   const step=Math.round(time)
   const focus=Array.isArray(move.focus)?move.focus[step]:move.focus||'near'
   const previous=poseAt(move,Math.max(0,Math.ceil(time)-1))
-  for (const key of focus==='both'?['near','far']:[focus]) highlight(previous[key],p[key])
+  const pairs={both:['near','far'],reverse:['near','front'],sameSide:['near','back'],lead:['far','front']}
+  for (const key of pairs[focus]||[focus]) highlight(previous[key],p[key])
+  if (move.evade) {
+    place([103,98],0,()=>{
+      dot([0,0],73,white)
+      dot([0,0],70,accent)
+      dot([0,0],67,'#fbf2da')
+      shape('M-54 0H54',null,'#9b9b8b',2)
+      shape('M-43 0L-3 -32L44 -32L35 -39M44 -32L35 -25',null,accent,3)
+      dot([Math.min(time,2)*41-43,-32*Math.min(time,1)],8,red)
+    })
+  }
+  if (move.path) kickDiagram(move.path,time-peak)
+}
+
+function kickDiagram(path,relative) {
+  const t=Math.max(0,1-Math.abs(relative))
+  const lift=Math.min(1,Math.max(0,2-Math.abs(relative)))
+  const arc=path==='arc'
+  place([108,97],0,()=>{
+    dot([0,0],77,white)
+    dot([0,0],74,accent)
+    dot([0,0],71,'#fbf2da')
+    const point=u=>arc?[-43+92*u,34+12*u-92*u*u]:[-10+65*u,8]
+    const guide=new Path2D()
+    for(let i=0;i<=40;i++) guide.lineTo(...point(i/40))
+    ctx.setLineDash([3,5])
+    ctx.lineWidth=3
+    ctx.strokeStyle=accent
+    ctx.stroke(guide)
+    ctx.setLineDash([])
+    place(point(1),angle(point(.9),point(1)),()=>shape('M0 0L-12 -7V7Z',accent,null))
+    place([-24,-20],-lift*(arc?2:2.88),()=>{
+      shape('M-16 -7H11Q24 -7 20 6Q14 12 -15 7Q-24 0 -16 -7Z',ink,null)
+      shape('M-5 0H11L6 -4M11 0L6 4',null,white,2)
+    })
+    dot(point(t),9,white)
+    dot(point(t),7,red)
+  })
 }

@@ -21,7 +21,29 @@ for (const template of document.querySelectorAll('template[data-topic], template
   }
 }
 const library = Object.keys(poses).map(name=>terms.find(t=>t.cells[0]===name)).filter(Boolean)
-for (const {cells} of library) technique.add(new Option(cells[0],cells[0]))
+const collection = $('#collection')
+const lessons = new Map([['',library.map(({cells})=>({cells,clips:[poses[cells[0]]]}))]])
+for (const [title,grade] of grades) {
+  const rows = grade.rows.map(({cells})=>({
+    cells, clips:cells[0].split('→').map(name=>syllabusClips[name.trim()])
+  })).filter(row=>row.clips.every(Boolean))
+  if (!rows.length) continue
+  lessons.set(title,rows)
+  collection.add(new Option(title,title))
+}
+
+let clipIndex=0, activeMove
+function chooseCollection(title,entry) {
+  collection.value=title
+  const rows=lessons.get(title)
+  technique.replaceChildren()
+  for (const {cells} of rows) technique.add(new Option(cells[0],cells[0]))
+  if (entry && rows.some(row=>row.cells[0]===entry)) technique.value=entry
+  clipIndex=0
+  $('#count').textContent=rows.length+(title?' illustrated entries':' movements')
+  $('#source').hidden=!title
+  if (title) $('#source').href=grades.get(title).url
+}
 
 function shuffled(items) {
   const copy = [...items]
@@ -48,6 +70,7 @@ function start(next, review=false) {
   }
   topic.hidden = !['words','study'].includes(mode)
   $('#grading').hidden = mode!=='belts'
+  $('#browse').hidden = mode!=='explore'
   $('#library').hidden = mode!=='explore'
   $('#round').hidden = mode==='explore'
   document.body.dataset.mode = mode
@@ -89,7 +112,8 @@ function record(save=false) {
   } catch { /* Practice also works with storage disabled. */ }
 }
 
-function showCard(main,small,move) {
+function showCard(main,small,move,clip=poses[move],sequence=false) {
+  activeMove=clip
   movement = move
   stop()
   $('#animation').hidden = !!main
@@ -101,13 +125,15 @@ function showCard(main,small,move) {
     $('#card').prepend(label)
   }
   if (move) {
-    timeline.max = poses[move].frames.length-1
-    seek(2)
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play()
+    timeline.max = activeMove.frames.length-1
+    seek(activeMove.peak||2)
+    if (sequence) play(false,true)
+    else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play()
   }
 }
 
 function render() {
+  $('#reviewClips').replaceChildren()
   actions.replaceChildren()
   choices.replaceChildren()
   statusLine.textContent = ''
@@ -158,7 +184,13 @@ function render() {
     mode==='belts'?'Which syllabus entry matches?':'What does it mean?'
   const byName = moves || mode==='belts'
   const answer = byName?name:meaning
-  const alternatives = new Set(pool.filter(term=>term.cells[0]!==name &&
+  // A single punch can be named for either its height or its leading side.
+  const related = [
+    ['Gyaku-zuki','Oi-zuki','Kizami-zuki','Jōdan-zuki','Chūdan-zuki','Gedan-zuki'],
+    ['Mae-geri','Mae-ashi-geri'], ['Yōi','Hachiji-dachi']
+  ]
+  const ambiguous = other=>moves && related.some(group=>group.includes(name)&&group.includes(other))
+  const alternatives = new Set(pool.filter(term=>term.cells[0]!==name && !ambiguous(term.cells[0]) &&
     (mode!=='belts' || term.cells[language.value]!==meaning))
     .map(term=>term.cells[byName?0:language.value]))
   alternatives.delete(answer)
@@ -174,14 +206,27 @@ function render() {
       }
       statusLine.textContent = (correct?'Correct! ':'Answer: ')+name+' · '+kanji+' · '+meaning
       $('#stats').textContent = 'Question '+(index+1)+' / '+deck.length+' · '+score+' correct'
+      if (mode==='belts') {
+        const lesson=lessons.get(belt.value)?.find(row=>row.cells[0]===name)
+        lesson?.clips.forEach((clip,i)=>{
+          const part=name.split('→')[i].trim()
+          button($('#reviewClips'),'Watch '+part,()=>{
+            showCard('','',part,clip)
+            if ($('.scene').getBoundingClientRect().top<0) $('.scene').scrollIntoView()
+          })
+        })
+      }
       button(actions,nextLabel,next).focus()
     })
   }
 }
 
-let frame, position=0, paused=false
+let frame, position=0, paused=false, sequencePlaying=false, resumeSequence=false
 function stop() {
   cancelAnimationFrame(frame)
+  sequencePlaying=false
+  resumeSequence=false
+  $('#playAll').textContent='Play sequence'
   frame = null
   paused = false
   $('#replay').textContent = 'Play'
@@ -196,17 +241,19 @@ function translated(cue) {
 function seek(time) {
   position = time
   timeline.value = time
-  draw(poses[movement],time)
+  draw(activeMove,time)
   const stage = Math.round(time)
   timeline.setAttribute('aria-valuetext','Stage '+(stage+1)+' of '+(+timeline.max+1))
   if (mode==='explore') {
     Array.from($('#steps').children).forEach((node,i)=>node.setAttribute('aria-pressed',i===stage))
-    canvas.setAttribute('aria-label',movement+' · '+translated(poses[movement].cues[stage]))
-  } else canvas.setAttribute('aria-label','Side view of a karate movement')
+    canvas.setAttribute('aria-label',movement+' · '+translated(activeMove.cues[stage]))
+  } else canvas.setAttribute('aria-label','Karate movement')
 }
 
-function play(resume=false) {
+function play(resume=false,sequence=false) {
   stop()
+  sequencePlaying=sequence
+  if (sequence) $('#playAll').textContent='Stop sequence'
   const end = +timeline.max
   const current = Math.floor(position)
   const fraction = position-current
@@ -223,24 +270,47 @@ function play(resume=false) {
     const t = phase+(1-Math.cos(fraction*Math.PI))/2
     seek(Math.min(end,t))
     if (time<end+.45) frame=requestAnimationFrame(tick)
-    else {
+    else if (sequence && clipIndex+1<$('#clips').children.length) {
+      clipIndex++
+      explore(true)
+    } else {
       stop()
       $('#replay').textContent = 'Replay'
       // Keep the distinguishing pose visible after the full sequence.
-      seek(2)
+      seek(activeMove.peak||2)
     }
   }
   tick(start)
 }
 
-function explore() {
-  const {cells} = library[technique.selectedIndex]
-  const move = poses[cells[0]]
-  $('#translation').textContent = cells[language.value]+' · '+cells[3]
+function explore(sequence=false) {
+  const {cells,clips} = lessons.get(collection.value)[technique.selectedIndex]
+  const move = clips[clipIndex]
+  const part = column=>cells[column].split('→')[clipIndex]?.trim() || cells[column]
+  const multi=clips.length>1
+  $('#sequence').hidden=!multi
+  $('#sequenceName').textContent='Clip '+(clipIndex+1)+' / '+clips.length
+  $('#clips').replaceChildren()
+  if (multi) {
+    clips.forEach((clip,i)=>{
+      const item=button($('#clips'),(i+1)+' · '+cells[0].split('→')[i].trim(),()=>{
+        clipIndex=i
+        explore()
+        $('#clips').children[i].focus({preventScroll:true})
+      })
+      item.setAttribute('aria-pressed',i===clipIndex)
+    })
+  }
+  if (multi) {
+    const row=$('#clips'), current=row.children[clipIndex]
+    row.scrollLeft=current.getBoundingClientRect().left-row.getBoundingClientRect().left+row.scrollLeft
+  }
+  $('#translation').textContent = part(language.value)+' · '+part(3)
   $('#steps').lang = ({1:'en',2:'sv',4:'zh'})[language.value]
   $('#steps').replaceChildren()
   move.cues.forEach((cue,i)=>button($('#steps'),translated(cue),()=>{stop();seek(i)}))
-  showCard('','',cells[0])
+  $('#practice').textContent=collection.value?'Try belt challenge →':'Test yourself →'
+  showCard('','',part(0),move,sequence)
 }
 
 timeline.oninput = () => {
@@ -251,29 +321,51 @@ timeline.oninput = () => {
 }
 $('#replay').onclick = () => {
   if (frame) {
+    const wasSequence=sequencePlaying
     stop()
+    resumeSequence=wasSequence
     paused = true
     $('#replay').textContent = 'Resume'
-  } else play(paused)
+  } else play(paused,resumeSequence)
 }
 $('#speed').onclick = () => {
   slow = !slow
   $('#speed').setAttribute('aria-pressed',slow)
-  if (frame) play(true)
+  if (frame) play(true,sequencePlaying)
 }
 for (const id of modes) {
   $('#'+id).onclick = () => { if (id!==mode) start(id) }
 }
 function cycle(delta) {
-  technique.selectedIndex = (technique.selectedIndex+delta+library.length)%library.length
+  clipIndex=0
+  const size=technique.length
+  technique.selectedIndex = (technique.selectedIndex+delta+size)%size
   explore()
+}
+$('#playAll').onclick=()=>{
+  if (sequencePlaying) return stop()
+  clipIndex=0
+  explore(true)
 }
 $('#prev').onclick = ()=>cycle(-1)
 $('#next').onclick = ()=>cycle(1)
-$('#practice').onclick = ()=>start('moves')
-technique.onchange = explore
+$('#practice').onclick = ()=>{
+  if (collection.value) belt.value=collection.value
+  start(collection.value?'belts':'moves')
+}
+collection.onchange = ()=>{
+  chooseCollection(collection.value)
+  explore()
+}
+technique.onchange = ()=>{clipIndex=0;explore()}
 topic.onchange = belt.onchange = language.onchange = () => start(mode)
-const requestedGrade = new URLSearchParams(location.search).get('kyu')
+const params = new URLSearchParams(location.search)
+const explorerGrade = [...grades.keys()].find(title=>title.startsWith(params.get('grade')+' Kyu'))
+const collectionTitle = explorerGrade||''
+const combinations = lessons.get(collectionTitle).filter(row=>row.clips.length>1)
+const sequence = combinations[Number(params.get('combination'))-1]
+chooseCollection(collectionTitle,sequence?.cells[0]||params.get('move'))
+const requestedGrade = params.get('kyu')
 const selectedGrade = [...grades.keys()].find(title=>title.startsWith(requestedGrade+' Kyu'))
 if (selectedGrade) belt.value = selectedGrade
 start(selectedGrade?'belts':'explore')
