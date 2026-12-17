@@ -1,0 +1,89 @@
+---
+title: Learn & Play
+layout: null
+permalink: /play/
+nav_order: 3
+search_exclude: true
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn &amp; Play · Wadō-ryū</title>
+<link rel="stylesheet" href="{{ '/assets/play/style.css' | relative_url }}">
+<script defer src="{{ '/assets/play/motion.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/cues.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/drawing.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/game.js' | relative_url }}"></script>
+</head>
+<body>
+<header>
+  <a href="{{ '/' | relative_url }}"><span aria-hidden="true">←</span> Wadō-ryū beginners</a>
+  <select id="language" aria-label="Translation language">
+    <option value="1">English</option><option value="2">Svenska</option><option value="4">中文</option>
+  </select>
+</header>
+<main>
+<h1>Learn &amp; Play</h1>
+<nav aria-label="Practice mode">
+  <button id="explore">Move explorer</button>
+  <button id="moves">Guess the move</button>
+  <button id="belts">Belt challenge</button>
+  <button id="words">Vocabulary quiz</button>
+  <button id="study">Flashcards</button>
+</nav>
+<select id="topic" aria-label="Vocabulary topic" hidden><option value="">All topics</option></select>
+<div id="grading" hidden>
+  <select id="belt" aria-label="Belt level"></select>
+  <span>J · Upper &nbsp; Ch · Middle &nbsp; G · Lower</span>
+  <a id="syllabus">View syllabus →</a>
+</div>
+<section>
+  <div class="scene">
+    <div id="animation">
+      <canvas width="1280" height="880" role="img" aria-label="Side view of a karate movement"></canvas>
+      <div id="controls">
+        <button id="replay">Play</button>
+        <input id="timeline" type="range" min="0" max="3" step="0.01" value="2" aria-label="Movement position">
+        <button id="speed" aria-pressed="false">½ speed</button>
+      </div>
+    </div>
+    <div id="card"></div>
+  </div>
+  <article>
+    <div id="library">
+      <div class="switcher">
+        <button id="prev" aria-label="Previous movement">←</button>
+        <select id="technique" aria-label="Choose movement"></select>
+        <button id="next" aria-label="Next movement">→</button>
+      </div>
+      <h2 id="translation"></h2>
+      <div id="steps" aria-label="Movement stages"></div>
+      <button id="practice">Test yourself →</button>
+    </div>
+    <div id="round">
+      <div id="stats"></div>
+      <progress aria-label="Round progress"></progress>
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="choices"></div>
+      <p role="status"></p>
+      <div id="actions"></div>
+    </div>
+  </article>
+</section>
+<footer>These illustrations simplify movement. Follow your instructor for technique. <span id="record"></span></footer>
+<noscript>Enable JavaScript to practise.</noscript>
+</main>
+{% assign topics = site.pages | where: "parent", "Fundamental Terms" | sort: "nav_order" %}
+{% for topic in topics %}
+{% unless topic.path contains 'quick-reference' %}
+<template data-topic="{{ topic.title | escape }}">{{ topic.content | markdownify }}</template>
+{% endunless %}
+{% endfor %}
+{% assign belts = site.pages | where: "parent", "Kyu Grading Syllabus" | sort: "nav_order" %}
+{% for belt in belts %}
+<template data-belt="{{ belt.title | escape }}" data-url="{{ belt.url | relative_url }}">{{ belt.content | markdownify }}</template>
+{% endfor %}
+</body>
+</html>
