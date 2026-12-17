@@ -1,43 +1,70 @@
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(960px,92%);background:#faf8f2;color:#182c38;font:16px/1.5 system-ui,sans-serif}
-header,footer,nav,#actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{padding:18px 0;border-bottom:1px solid #dcd9ce}
+body{margin:0 auto;width:min(1100px,93%);background:#faf8f2;color:#182c38;font:16px/1.5 system-ui,sans-serif}
+header,footer,nav,#actions,.switcher,#grading,#controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:16px 0;border-bottom:1px solid #dcd9ce}
 a{color:inherit;text-decoration:none;font-weight:650}
-h1,h2,#card{font-family:Georgia,serif;line-height:1.08;letter-spacing:-.035em}
-h1{font-size:clamp(36px,6vw,62px);margin:4% 0 2%}
+a:hover{text-decoration:underline}
+h1,h2,#card{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.03em}
+h1{font-size:clamp(36px,5vw,58px);margin:2.5% 0 1.8%}
 button,select{font:inherit;font-weight:600;background:white;color:inherit;cursor:pointer;border:1px solid #d2d6d5;border-radius:10px;padding:11px 14px;max-width:100%}
 button:hover:not(:disabled),select:hover{border-color:#b52f20}
-button[aria-pressed=true],#actions button:last-child{background:#192f3d;color:white}
-nav{justify-content:start;margin-bottom:18px}
+button[aria-pressed=true],#actions button:last-child,#practice{background:#192f3d;color:white}
+nav{justify-content:start;margin-bottom:20px;flex-wrap:wrap}
 nav button{background:transparent}
-#topic{margin-bottom:16px}
-section{display:grid;grid-template-columns:46% 1fr;border:1px solid #dedcd2;border-radius:22px;overflow:hidden;background:white;box-shadow:0 12px 30px #182c3809}
-.scene{position:relative;background:#f1e7d4;display:grid;place-items:center;min-height:420px;overflow:hidden}
-canvas{width:100%;margin-bottom:36px}
-#controls{position:absolute;bottom:14px}
-#controls button,header select{font-size:14px;padding:8px 13px}
-#card{position:absolute;text-align:center;padding:18px;font-size:clamp(32px,4vw,48px);overflow-wrap:anywhere;width:100%}
+#topic,#grading{margin-bottom:16px}
+#grading{flex-wrap:wrap;justify-content:start;gap:12px 24px;font-size:15px}
+#belt{border-left:12px solid var(--belt)}
+#syllabus{margin-left:auto}
+section{display:grid;grid-template-columns:55% 45%;border:1px solid #dedcd2;border-radius:22px;overflow:hidden;background:white;box-shadow:0 12px 30px #182c3809}
+.scene{background:#f1e7d4;display:grid;place-items:center;min-height:320px;min-width:0}
+#animation{background:#152936;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center}
+canvas{width:100%;display:block}
+#controls{padding:14px;color:#fff}
+#controls button,header select{font-size:14px;padding:9px 13px}
+#controls button{flex:none;white-space:nowrap;min-width:96px;background:#ffffff12;border-color:#ffffff44}
+#controls button[aria-pressed=true],#controls button:hover{background:#fff;color:#152936}
+#timeline{flex:1;width:0;min-width:0;accent-color:#ef7053;cursor:pointer;height:32px}
+#card{text-align:center;padding:24px;font-size:clamp(32px,4vw,48px);overflow-wrap:anywhere;width:100%}
 #card small{display:block;color:#a03123;font:22px/1.4 system-ui;margin-bottom:12px}
-article{padding:clamp(20px,4vw,42px);align-self:center;min-width:0}
+[data-mode=belts] #card{font-size:clamp(24px,3vw,34px);line-height:1.3}
+[data-mode=belts] #card:before{content:'';display:block;margin:0 auto 18px;width:78px;height:13px;border-radius:2px;background:var(--belt)}
+article{padding:clamp(20px,3vw,36px);align-self:center;min-width:0}
+.switcher button{font-size:20px;padding:6px 12px}
+#technique{flex:1;min-width:0}
+h2{font-size:30px;margin:20px 0}
+#steps,#choices{display:grid;gap:8px;counter-reset:stage}
+#choices button,#steps button{text-align:left;overflow-wrap:anywhere}
+#steps button{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500;line-height:1.35;padding:9px 11px;background:#f7f6f1;border-color:transparent}
+#steps button:before{counter-increment:stage;content:counter(stage);display:grid;place-items:center;flex:none;width:26px;height:26px;background:#e6e5df;border-radius:50%;font-weight:bold;font-size:14px}
+#steps button:hover{border-color:#007573}
+#steps button[aria-pressed=true]{color:#074b4c;background:#e0f3ed;border-color:#007573}
+#steps button[aria-pressed=true]:before{background:#006f74;color:white}
+#practice{margin-top:20px}
 #stats{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
 progress{width:100%;height:7px;accent-color:#c03c2c}
-h2{font-size:32px;margin:22px 0}
-#choices{display:grid;gap:9px}
-#choices button{text-align:left;overflow-wrap:anywhere}
 button:disabled{opacity:1;cursor:default}
 .correct{background:#dff5e7;border-color:#207b51}
 .wrong{background:#ffe5dc;border-color:#bf4535}
 p:empty{margin:0}
 footer{padding:18px 0;color:#52636b;font-size:14px;flex-wrap:wrap}
-[hidden]{display:none}
-@media(max-width:700px){
-section{grid-template-columns:100%}
-.scene{min-height:210px}
-canvas{width:min(68%,275px);margin:0}
-#controls{right:7px;bottom:7px;display:grid;gap:4px}
-#controls button,nav button{font-size:13px;padding:8px 6px}
-nav button{flex:1;align-self:stretch}
-header{font-size:14px;padding:9px 0}
-h2{margin:10px 0;font-size:26px}
-#choices button{padding:9px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+  section{grid-template-columns:100%}
+  .scene{min-height:164px}
+  #animation{align-items:center}
+  canvas,#controls{max-width:560px}
+  #controls{width:100%;padding:8px}
+  #controls button,nav button{font-size:13px;padding:9px 7px;min-width:0}
+  #replay{width:86px}
+  nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:12px}
+  nav button{grid-column:span 2;align-self:stretch}
+  nav button:nth-last-child(-n+2){grid-column:span 3}
+  header{font-size:14px;padding:9px 0}
+  h2{margin:12px 0;font-size:25px}
+  #choices button{padding:9px}
+  #grading{gap:7px;justify-content:space-between;font-size:13px}
+  #grading span{order:1;width:100%}
+  #belt{padding:9px 6px}
+  #card{padding:15px}
+  #card small{font-size:17px}
 }

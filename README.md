@@ -175,14 +175,27 @@ The deployment GitHub Actions workflow is heavily based on GitHub's mixed-party 
 
 ## Learn & Play
 
-The page at `/play/` uses the five-column tables under Fundamental Terms
-(Romaji, English, Svenska, 日本語, 中文). Edit those tables to update the
-flashcards and quizzes on the next build. Quick Reference is excluded.
-To add a movement, use the exact Romaji spelling as a key in
-`assets/play/motion.js`. Check the side view with an instructor.
+Open `/play/` for the move explorer, animation and vocabulary quizzes,
+flashcards and belt challenges. The Kyu Grading Syllabus links directly
+to each grade using `/play/?kyu=8` through `/play/?kyu=1`. Quiz records
+are stored by mode, language and topic or belt in the current browser.
 
-To smoke-test a build, open Learn & Play from Home. Replay a movement at
-half speed, miss one question, finish the round and review the mistake.
-Reload to check the best score. Try a topic in the vocabulary quiz and
-reveal a flashcard in each language. Scores stay in browser storage
-and are separate for each hostname.
+Jekyll embeds the five-column tables (Romaji, English, Svenska, 日本語,
+中文) from the children of Fundamental Terms and Kyu Grading Syllabus.
+Edit the original tables to update the quizzes. Quick Reference is excluded.
+Belt challenges remove Mon grade markers from choices and test terminology
+from one syllabus at a time. They do not assess practical grading readiness.
+
+Use exact glossary spellings for movement keys in `assets/play/motion.js`.
+Supply one cue per frame, with the distinguishing pose at index 2.
+Add Swedish and Chinese cues to `assets/play/cues.js`. The joint geometry,
+clothing, details and movement paths are rendered in `drawing.js`.
+Check each illustration with an instructor.
+
+For an optional smoke test, install Python Playwright and its Chromium
+browser, then run the following against a local Jekyll preview. Set
+`CHROMIUM` to an existing browser executable to use that instead.
+
+```sh
+python _tests/play.py http://localhost:4000/karate-wado-hej/
+```

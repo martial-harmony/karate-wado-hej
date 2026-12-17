@@ -1,89 +1,106 @@
-// Side-view keyframes in canvas coordinates. Each limb has a joint and an endpoint.
-const poses = {
-  'Jōdan-zuki': {arm:[261,129,323,109]},
-  'Chūdan-zuki': {arm:[264,149,328,149]},
-  'Gedan-zuki': {arm:[258,174,314,202]},
-  'Age-uke': {arm:[253,109,203,68]},
-  'Gedan-barai': {arm:[238,196,280,245]},
-  'Hiza-geri': {leg:[283,174,251,245]},
-  'Mae-geri': {leg:[290,194,365,169]}
+// Side view, facing right. A frame overrides only the points that move from guard.
+// hip, shoulder, ankles, and wrists use [x,y]. Foot angles are in degrees.
+const guard = {
+  hip:[290,255], shoulder:[296,145],
+  back:[204,371], front:[363,371], near:[334,148], far:[386,125],
+  backAngle:0, frontAngle:0
 }
 
-const dojo = (() => {
-  const ctx = document.querySelector('canvas').getContext('2d')
-  ctx.scale(2,2)
-  const ink = '#192f3d', skin = '#cf8655'
-  let frame
-  function line(color,width,...points) {
-    ctx.strokeStyle=color
-    ctx.lineWidth=width
-    ctx.lineCap=ctx.lineJoin='round'
-    ctx.beginPath()
-    for(let i=0;i<points.length;i+=2) ctx.lineTo(points[i],points[i+1])
-    ctx.stroke()
+const lifted = {
+  hip:[342,224], shoulder:[334,114], back:[376,263], front:[356,371],
+  near:[359,128], far:[412,102], backAngle:52
+}
+const raised = {...lifted,back:[374,248],backAngle:58}
+const kick = {...lifted,shoulder:[318,117],near:[348,126],far:[401,105],back:[491,183],backAngle:-39}
+const rear = {hip:[260,247],shoulder:[293,142],front:[264,371],back:[207,293],backAngle:55}
+const set = {near:[308,218],far:[404,148]}
+const ready = {
+  hip:[295,215], shoulder:[295,105], back:[282,371], front:[305,371],
+  near:[285,241], far:[315,241]
+}
+const stride = {hip:[314,261],shoulder:[319,151],front:[403,371],near:[352,150],far:[410,132]}
+const step = {hip:[290,243],shoulder:[296,133],near:[334,136],far:[386,113]}
+const relax = 'Return to the starting position.'
+const reset = 'Bring both hands back to guard.'
+const brace = 'Keep the supporting knee soft.'
+const pull = 'Draw the near fist back beside the waist.'
+const punch = (end, cue, hand='fist') => ({
+  frames:[{},set,{near:end,far:[301,217],shoulder:[310,146]},{}],
+  cues:['Settle into guard.',pull,cue,reset],hand,detail:"hand"
+})
+function travel(dx) {
+  const offset = Object.fromEntries(Object.entries(guard).filter(([,v])=>Array.isArray(v))
+    .map(([key,[x,y]])=>[key,[x+dx,y]]))
+  const foot = dx>0?'front':'back'
+  const other = dx>0?'back':'front'
+  return {
+    frames:[{},{[foot]:[guard[foot][0]+dx/2,360]},
+      {...offset,[other]:[guard[other][0]+dx/2,365]},offset],
+    cues:['Start with the feet apart.', 'Slide the '+foot+' foot first.',
+      'Let the '+other+' foot follow.', 'Restore the original distance between the feet.'],
+    focus:[foot,foot,other,other]
   }
-  function oval(color,x,y,w,h=w) {
-    ctx.fillStyle=color
-    ctx.beginPath()
-    ctx.ellipse(x,y,w,h,0,0,Math.PI*2)
-    ctx.fill()
+}
+
+const poses = {
+  'Mae-geri': {
+    frames:[{},lifted,kick,lifted,{}],detail:"foot",
+    cues:['Keep the hands up.', 'Lift the rear knee with the heel folded underneath.',
+      'Extend the lower leg forward. Draw the toes back.', 'Fold the leg before setting the foot down.',relax],
+    focus:['back','backKnee','back','backKnee','back']
+  },
+  'Hiza-geri': {
+    frames:[{},lifted,{...raised,back:[371,244]},lifted,{}],
+    cues:[brace,'Fold the rear leg.', 'Lift the knee higher, keeping the heel tucked in.',
+      'Lower the knee under control.',relax],
+    focus:'backKnee'
+  },
+  'Ushiro-geri': {
+    frames:[{},rear,{...rear,shoulder:[321,154],near:[349,160],far:[411,144],
+      back:[106,225],backAngle:85},rear,{}],detail:"foot",
+    cues:['Check behind you. This view starts after the turn.', 'Draw the knee under the hip.',
+      'Drive the heel straight back with the toes down.', 'Fold the leg under the hip.',relax],
+    focus:'back'
+  },
+  'Jōdan-zuki':punch([436,105],'Extend the fist toward the upper level.'),
+  'Chūdan-zuki':punch([443,151],'Send the fist forward at chest level.'),
+  'Gedan-zuki':punch([428,207],'Angle the punch down toward the lower level.'),
+  'Nukite':punch([437,157],'Extend the fingers together in line with the forearm.','spear'),
+  'Teishō-uchi':punch([440,150],'Raise the fingers so the heel of the palm leads.','palm'),
+  'Morote-zuki':{
+    frames:[{},{near:[286,218],far:[318,213]},{near:[421,178],far:[443,128]},{}],
+    cues:['Start in guard.','Draw both hands back.', 'Extend both fists together at two heights.',reset],
+    focus:'both'
+  },
+  'Age-uke':{
+    frames:[{},{near:[360,182],far:[378,151]},{near:[303,47],far:[306,217]},{}],
+    cues:['Begin with both hands up.', 'Bring the near arm across the body.',
+      'Raise the forearm above the brow, wrist higher than elbow.', reset]
+  },
+  'Gedan-barai':{
+    frames:[{},{near:[313,119],far:[409,192]},{near:[370,247],far:[310,217]},{}],
+    cues:['Start with a steady base.', 'Bring the near fist toward the opposite shoulder.',
+      'Sweep the forearm down and out above the front thigh.',reset]
+  },
+  'Zenkutsu-dachi':{
+    frames:[ready,{...step,front:[358,363]},stride,ready],
+    cues:['Stand tall.', 'Step forward with the front foot.',
+      'Bend the front knee and lengthen the rear leg.',relax],
+    focus:['front','front','frontKnee','front']
+  },
+  'Neko-ashi-dachi':{
+    frames:[{}, {...step,hip:[260,252],shoulder:[266,142]},
+      {hip:[236,263],shoulder:[239,153],front:[318,353],frontAngle:42,near:[281,154],far:[338,136]},{}],
+    cues:['Start in guard.', 'Shift the hips back.', 'Keep the weight on the rear leg. Touch down lightly with the ball of the front foot.',relax],
+    focus:['hip','hip','front','hip']
+  },
+  'Mae e':travel(65),
+  'Ushiro e':travel(-65),
+  'Rei':{
+    frames:[ready,{...ready,shoulder:[320,108],near:[304,244],far:[332,244]},
+      {...ready,shoulder:[356,124],near:[316,257],far:[344,257]},ready],
+    cues:['Stand tall with the hands by your sides.','Hinge forward from the hips.',
+      'Keep the head in line with the back as you bow.', 'Rise smoothly to standing.'],
+    focus:'shoulder',hand:'relaxed'
   }
-  function limb(color,width,x,y,[a,b,c,d],foot=false) {
-    const end = foot ? [c+17,d+2] : [c,d]
-    line(ink,19,a,b,c,d,...end)
-    line(skin,14,a,b,c,d,...end)
-    const path=[x,y,a,b,c*.72+a*.28,d*.72+b*.28]
-    line(ink,width+4,...path)
-    line(color,width,...path)
-    if(!foot) oval(skin,c,d,10,9)
-  }
-  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
-  function draw(pose,t) {
-    ctx.fillStyle='#f1e7d4'
-    ctx.fillRect(0,0,420,380)
-    oval('#dc4937',219,157,117)
-    for(const [color,y] of [['#dfd1bc',245],['#cdbfa9',282]]) {
-      for(let x=0;x<420;x++){
-        const ridge=y+18*Math.sin(x/47+y)+8*Math.cos(x/21)
-        ctx.fillStyle=color
-        ctx.fillRect(x,ridge,1,320-ridge)
-      }
-    }
-    oval('#bcad95',207,314,113,7)
-    const kick=!!pose.leg
-    const x=185+(kick?29:9)*t
-    const s=x+12-(kick?25:0)*t
-    const guard=[246,187,269,130]
-    const chamber=[282,185,253,254]
-    const leg=mix([151,258,118,306],chamber,Math.min(1,t*1.6))
-    limb('#c6d0d6',34,x,215,mix([243,251,269,306],[222,257,219,306],kick?t:0),true)
-    limb('#c6d0d6',25,s,146,mix(guard,[s+45,188,s+75,130],t))
-    limb('#fffdf7',35,x,215,kick?mix(leg,pose.leg,Math.max(0,t*2.7-1.7)) : [151,258,118,306],true)
-    line(ink,58,s,149,x,209)
-    line('#fffdf7',53,s,149,x,209)
-    line('#81919e',4,s-12,128,s+14,165,x-6,205)
-    line(ink,13,x-25,206,x+26,208)
-    line(ink,8,x+18,208,x+34,243)
-    line(ink,8,x+18,208,x+12,241)
-    line(skin,23,s,134,s+3,111)
-    oval(ink,s+3,98,25,29)
-    oval(skin,s+10,104,19,24)
-    oval(skin,s+27,106,5,4)
-    oval(ink,s,86,24,12)
-    oval(ink,s+19,102,2)
-    limb('#fffdf7',26,s-6,148,mix([162,194,221,162],pose.arm||[s-28,187,s+25,163],t))
-  }
-  return function play(name,slow=false,manual=false) {
-    cancelAnimationFrame(frame)
-    if(!name) return
-    const start=performance.now()
-    const still=!manual && matchMedia('(prefers-reduced-motion: reduce)').matches
-    function animate(now) {
-      const elapsed=(now-start)/(slow?2:1)
-      const phase=still?1:Math.max(0,Math.min(1,(elapsed-150)/560))
-      draw(poses[name],(1-Math.cos(phase*Math.PI))/2)
-      if(!still && elapsed<710) frame=requestAnimationFrame(animate)
-    }
-    animate(start)
-  }
-})()
+}
