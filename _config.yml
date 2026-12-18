@@ -1,6 +1,7 @@
 title: karate Wadō-ryū beginners
 description: A starter vocabulary for karate Wadō-ryū beginners!
 theme: just-the-docs
+favicon_ico: "/assets/images/wado-favicon.ico"
 
 url: "https://martial-harmony.github.io"
 baseurl: "/karate-wado-hej"
