@@ -1,7 +1,7 @@
 """Browser smoke test. Pass the built site root URL, including any base path."""
 import os
 import sys
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -35,10 +35,21 @@ def check_models(page):
         page.click(f'[data-model="{model}"]')
         img = page.locator("#diagram img")
         img.evaluate("img => img.decode()")
-        assert img.get_attribute("src").endswith(f"/models/{model}-{view}.webp")
+        assert urlsplit(img.get_attribute("src")).path.endswith(f"/models/{model}-{view}.webp")
         assert page.locator("#models [aria-pressed=true]").get_attribute("data-model") == model
 
     page.click("#explore")
+    for tag, attr in (("script[src]", "src"), ('link[rel="stylesheet"]', "href")):
+        for node in page.locator(tag).all():
+            assert urlsplit(node.get_attribute(attr)).query.startswith("v=")
+    # A browser that cannot decode WebP should still display the same view.
+    page.route("**/models/*.webp*", lambda route: route.abort())
+    page.click('[data-model="female"]')
+    page.wait_for_function("""() => {
+      const img = document.querySelector('#diagram img')
+      return img.src.includes('female-front.jpg') && img.naturalWidth > 0
+    }""")
+    page.unroute("**/models/*.webp*")
     page.click('[data-name="Chūdan"]')
     select("male")
     assert page.input_value("#term") == "Chūdan"

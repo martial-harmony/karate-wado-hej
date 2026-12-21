@@ -245,7 +245,12 @@ function illustrate(name,answer) {
     const male=model.dataset.model==='male'
     const view=group==='Back'?'back':'front'
     for(const b of modelButtons) b.setAttribute('aria-pressed',b===model)
-    portrait.src=model.dataset[view]
+    const source=model.dataset[view]
+    portrait.onerror=()=>{
+      portrait.onerror=null
+      portrait.src=source.replace(/\.webp(?=\?|$)/i,'.jpg')
+    }
+    portrait.src=source
     portrait.alt=model.textContent+' karateka, '+view+' view'
     let art=''
     if(group==='Target levels') art=levelBand(name,male)

@@ -11,10 +11,11 @@ search_exclude: true
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn &amp; Play · Wadō-ryū</title>
-<link rel="stylesheet" href="{{ '/assets/play/style.css' | relative_url }}">
-<script defer src="{{ '/assets/play/diagrams.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/play/lessons.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/play/game.js' | relative_url }}"></script>
+{% assign play_version = site.time | date: '%s' %}
+<link rel="stylesheet" href="{{ '/assets/play/style.css' | relative_url }}?v={{ play_version }}">
+<script defer src="{{ '/assets/play/diagrams.js' | relative_url }}?v={{ play_version }}"></script>
+<script defer src="{{ '/assets/play/lessons.js' | relative_url }}?v={{ play_version }}"></script>
+<script defer src="{{ '/assets/play/game.js' | relative_url }}?v={{ play_version }}"></script>
 </head>
 <body>
 <header>
@@ -40,11 +41,11 @@ search_exclude: true
   <div id="models" role="group" aria-label="Illustration model" hidden>
     <span>Model</span>
     <button data-model="female"
-      data-front="{{ '/assets/play/models/female-front.webp' | relative_url }}"
-      data-back="{{ '/assets/play/models/female-back.webp' | relative_url }}">Female</button>
+      data-front="{{ '/assets/play/models/female-front.webp' | relative_url }}?v={{ play_version }}"
+      data-back="{{ '/assets/play/models/female-back.webp' | relative_url }}?v={{ play_version }}">Female</button>
     <button data-model="male"
-      data-front="{{ '/assets/play/models/male-front.webp' | relative_url }}"
-      data-back="{{ '/assets/play/models/male-back.webp' | relative_url }}">Male</button>
+      data-front="{{ '/assets/play/models/male-front.webp' | relative_url }}?v={{ play_version }}"
+      data-back="{{ '/assets/play/models/male-back.webp' | relative_url }}?v={{ play_version }}">Male</button>
   </div>
 </div>
 <select id="topic" aria-label="Vocabulary topic" hidden><option value="">All topics</option></select>

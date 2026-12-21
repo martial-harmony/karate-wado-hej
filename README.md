@@ -210,7 +210,8 @@ To maintain the lessons:
 - Model selection applies to the body map, target levels, equipment and
   their quizzes. It defaults to Female and is saved as `wado-play/model`
   in local storage when available. Model assets in `assets/play/models/`
-  are unmarked square WebPs (1254 × 1254). Front and back views share
+  are unmarked square WebPs (1254 × 1254) with matching JPEG fallbacks
+  for failed downloads or decoding. Front and back views share
   the same scale. The overlay uses a centered 400 × 400 image with a
   40-unit left inset. Check both models' anchors and equipment outlines
   in `diagrams.js` if replacing artwork.
