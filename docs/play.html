@@ -12,9 +12,8 @@ search_exclude: true
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn &amp; Play · Wadō-ryū</title>
 <link rel="stylesheet" href="{{ '/assets/play/style.css' | relative_url }}">
-<script defer src="{{ '/assets/play/motion.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/play/cues.js' | relative_url }}"></script>
-<script defer src="{{ '/assets/play/drawing.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/diagrams.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/play/lessons.js' | relative_url }}"></script>
 <script defer src="{{ '/assets/play/game.js' | relative_url }}"></script>
 </head>
 <body>
@@ -27,12 +26,27 @@ search_exclude: true
 <main>
 <h1>Learn &amp; Play</h1>
 <nav aria-label="Practice mode">
-  <button id="explore">Move explorer</button>
-  <button id="moves">Guess the move</button>
-  <button id="belts">Belt challenge</button>
+  <button id="explore">Visual dictionary</button>
+  <button id="body">Body map</button>
+  <button id="builder">Word builder</button>
+  <button id="listen">Listen &amp; learn</button>
   <button id="words">Vocabulary quiz</button>
+  <button id="belts">Belt challenge</button>
   <button id="study">Flashcards</button>
 </nav>
+<div id="lessonTools">
+  <div id="groups" role="group" aria-label="Choose a collection"></div>
+  <button id="back" hidden>Back to lesson</button>
+  <div id="models" role="group" aria-label="Illustration model" hidden>
+    <span>Model</span>
+    <button data-model="female"
+      data-front="{{ '/assets/play/models/female-front.webp' | relative_url }}"
+      data-back="{{ '/assets/play/models/female-back.webp' | relative_url }}">Female</button>
+    <button data-model="male"
+      data-front="{{ '/assets/play/models/male-front.webp' | relative_url }}"
+      data-back="{{ '/assets/play/models/male-back.webp' | relative_url }}">Male</button>
+  </div>
+</div>
 <select id="topic" aria-label="Vocabulary topic" hidden><option value="">All topics</option></select>
 <div id="grading" hidden>
   <select id="belt" aria-label="Belt level"></select>
@@ -41,26 +55,20 @@ search_exclude: true
 </div>
 <section>
   <div class="scene">
-    <div id="animation">
-      <canvas width="1280" height="880" role="img" aria-label="Side view of a karate movement"></canvas>
-      <div id="controls">
-        <button id="replay">Play</button>
-        <input id="timeline" type="range" min="0" max="3" step="0.01" value="2" aria-label="Movement position">
-        <button id="speed" aria-pressed="false">½ speed</button>
-      </div>
-    </div>
+    <div id="diagram"></div>
     <div id="card"></div>
   </div>
   <article>
     <div id="library">
       <div class="switcher">
-        <button id="prev" aria-label="Previous movement">←</button>
-        <select id="technique" aria-label="Choose movement"></select>
-        <button id="next" aria-label="Next movement">→</button>
+        <button id="prev" aria-label="Previous term">‹</button>
+        <select id="term" aria-label="Choose term"></select>
+        <button id="next" aria-label="Next term">›</button>
       </div>
-      <h2 id="translation"></h2>
-      <div id="steps" aria-label="Movement stages"></div>
-      <button id="practice">Test yourself →</button>
+      <div id="definition" aria-live="polite"></div>
+      <div id="parts"></div>
+      <p id="note"></p>
+      <div id="practice"></div>
     </div>
     <div id="round">
       <div id="stats"></div>
@@ -70,9 +78,37 @@ search_exclude: true
       <p role="status"></p>
       <div id="actions"></div>
     </div>
+    <div id="audio" hidden>
+      <audio id="pronunciation" preload="none" data-base="{{ '/assets/audio/' | relative_url }}"></audio>
+      <button id="say">Listen</button>
+      <button id="slow">Slow</button>
+      <button id="reading" hidden>Show reading</button>
+      <span id="voiceInfo" role="status"></span>
+    </div>
   </article>
 </section>
-<footer>These illustrations simplify movement. Follow your instructor for technique. <span id="record"></span></footer>
+<footer><span>Diagrams illustrate vocabulary. Ask your instructor about technique and stance details.</span><span id="record"></span></footer>
+<details id="credits">
+  <summary>Japanese pronunciation · Audio credits</summary>
+  <p>These MP3s use synthesized speech from <a href="https://open-jtalk.sourceforge.net/">Open JTalk</a>
+    with the HTS Working Group’s NIT ATR503 M001 voice, version 1.05
+    (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).
+    Voice © 2003–2012 Nagoya Institute of Technology and 2003–2008 Tokyo Institute of Technology.
+    Clips were trimmed, normalized and encoded for this glossary.</p>
+</details>
+<details id="videos">
+  <summary>Watch demonstrations · Longmont Wado-Kai</summary>
+  <p>These external videos show one club’s practice. Names and form may differ at your dojo.</p>
+  <div>
+    <a href="https://www.youtube.com/watch?v=NN3yd_z4qjs">Mae-geri · Front kick</a>
+    <a href="https://www.youtube.com/watch?v=IFsD0YCYh2w">Standing punch</a>
+    <a href="https://www.youtube.com/watch?v=iOzGu7kxYTg">Rising block</a>
+    <a href="https://www.youtube.com/watch?v=Mt-8bULk5nw">Lower block</a>
+    <a href="https://www.youtube.com/watch?v=XOAFo7dwlVU">Stepping in front stance</a>
+    <a href="https://www.youtube.com/watch?v=9KR_nHgk-EU">Stepping punch</a>
+  </div>
+  <a href="https://longmontwadokai.com/wp/kata-and-basics-videos-kneehigh/">Source · Longmont Wado-Kai video library</a>
+</details>
 <noscript>Enable JavaScript to practise.</noscript>
 </main>
 {% assign topics = site.pages | where: "parent", "Fundamental Terms" | sort: "nav_order" %}

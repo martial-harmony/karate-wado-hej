@@ -30,6 +30,48 @@ def quiz(page):
     }""")
 
 
+def check_models(page):
+    def select(model, view="front"):
+        page.click(f'[data-model="{model}"]')
+        img = page.locator("#diagram img")
+        img.evaluate("img => img.decode()")
+        assert img.get_attribute("src").endswith(f"/models/{model}-{view}.webp")
+        assert page.locator("#models [aria-pressed=true]").get_attribute("data-model") == model
+
+    page.click("#explore")
+    page.click('[data-name="Chūdan"]')
+    select("male")
+    assert page.input_value("#term") == "Chūdan"
+    page.click("#body")
+    page.click('[data-name="Kata"]')
+    page.get_by_role("button", name="Back", exact=True).click()
+    select("female", "back")
+    assert page.input_value("#term") == "Kata"
+    page.click("#practice button")
+    prompt = page.inner_text("#question")
+    select("male", "back")
+    assert page.inner_text("#question") == prompt
+    page.locator("#diagram .pin").first.click()
+    stats = page.inner_text("#stats")
+    select("female", "back")
+    assert page.inner_text("#stats") == stats
+    assert page.locator("#diagram .pin:enabled").count() == 0
+    assert page.locator("#diagram .correct").count() == 1
+    page.click("#back")
+    page.click("#explore")
+    page.get_by_role("button", name="Equipment").click()
+    select("female")
+    page.click("#practice button")
+    select("male")
+    assert page.locator("#choices button").count() == 2
+    page.reload()
+    page.click("#explore")
+    assert page.locator("#models [aria-pressed=true]").get_attribute("data-model") == "male"
+    page.get_by_role("button", name="Directions", exact=True).click()
+    assert page.locator("#models").is_hidden()
+    page.get_by_role("button", name="Target levels").click()
+
+
 def test_play(browser, root):
     errors = []
     page = browser.new_page(reduced_motion="reduce", viewport={"width": 350, "height": 800})
@@ -47,38 +89,95 @@ def test_play(browser, root):
             quiz(page)
     page.reload()
     assert "9/10" in page.inner_text("#record")
-    page.click("#explore")
-    page.evaluate("""() => {
-      if(library.length!==Object.keys(poses).length) throw Error('missing movement')
-      for (const move of Object.values(poses)) {
-        if(move.frames.length!==move.cues.length || move.cues.some(c=>!translations[c]))
-          throw Error('missing stage or translation')
-      }
-    }""")
-    for i in range(page.locator("#technique option").count()):
-        page.select_option("#technique", index=i)
-        page.locator("#steps button").nth(1).click()
-        assert page.input_value("#timeline") == "1"
-    assert page.evaluate("""() => [...document.querySelectorAll('#controls button')].every(
-      button=>button.scrollWidth<=button.clientWidth)""")
-    page.click("#practice")
-    quiz(page)
+    check_models(page)
     page.click("#words")
     quiz(page)
     page.click("#study")
     page.locator("#actions button").click()
     assert page.inner_text("#question") == page.evaluate("deck[index].cells[language.value]")
-    page.set_viewport_size({"width": 1280, "height": 900})
     page.click("#explore")
-    page.click("#speed")
-    page.click("#replay")
-    page.wait_for_function("position>0.1")
-    page.click("#replay")
-    frozen = page.input_value("#timeline")
-    page.wait_for_timeout(100)
-    assert frozen == page.input_value("#timeline")
-    page.click("#replay")
-    page.wait_for_function("old => position>Number(old)", arg=frozen)
+    page.click('[data-name="Gedan"]')
+    assert page.input_value("#term") == "Gedan"
+    page.click("#body")
+    page.click('[data-name="Kata"]')
+    assert page.inner_text("#definition span") == "肩"
+    page.click("#builder")
+    assert page.inner_text(".compound span >> nth=1") == "蹴り"
+    page.click("#next")
+    assert page.input_value("#term") == "Yoko-geri"
+    page.click("#listen")
+    # Decode every MP3 through its actual Pages URL, including the base path.
+    page.evaluate("""async () => {
+      const ctx = new AudioContext()
+      const urls = Object.keys(readings).map(clipURL)
+      if(new Set(urls).size!==urls.length) throw Error('clip name collision')
+      for(const url of urls) {
+        const response = await fetch(url)
+        if(!response.ok) throw Error(url)
+        const clip = await ctx.decodeAudioData(await response.arrayBuffer())
+        if(clip.duration<.25 || !clip.getChannelData(0).some(x=>Math.abs(x)>.05))
+          throw Error('short or silent: '+url)
+      }
+      await ctx.close()
+    }""")
+    page.click("#say")
+    page.wait_for_function("player.currentTime>0 && player.playbackRate===1")
+    assert page.locator("#pronunciation").get_attribute("src").endswith("/audio/rei.mp3")
+    page.click("#slow")
+    page.wait_for_function("player.currentTime>0 && player.playbackRate===.7")
+    page.click("#practice button")
+    page.wait_for_function("player.currentTime>0 && player.playbackRate===1")
+    assert page.evaluate("player.getAttribute('src')===clipURL(deck[0].cells[0])")
+    page.click("#reading")
+    assert page.evaluate("$('#card').textContent.includes(deck[0].cells[0])")
+    page.click("#back")
+    page.route("**/audio/hajime.mp3", lambda route: route.abort())
+    page.click("#next")
+    page.click("#say")
+    page.wait_for_function("$('#voiceInfo').textContent.includes('unavailable')")
+    page.unroute("**/audio/hajime.mp3")
+    page.click("#say")
+    page.wait_for_function("player.currentTime>0 && !player.error")
+    for lang in ("1", "2", "4"):
+        page.select_option("#language", lang)
+        page.evaluate("""() => {
+          const check=(ok,message)=>{if(!ok) throw Error(message+' '+mode+' '+group)}
+          for(const [id,groups] of Object.entries(collections)){
+            start(id)
+            for(const [key,names] of Object.entries(groups)){
+              const selectGroup=[...$('#groups').children].find(b=>b.textContent===key)
+              selectGroup.click()
+              for(const name of names){
+                choose(name)
+                check(readings[name] && $('#term').value===name,'lesson data')
+                check(!$('#definition').textContent.includes('undefined'),'translations')
+                check(document.body.scrollWidth<=innerWidth,'overflow')
+              }
+              $('#practice button').click()
+              const first=deck[0]
+              const n=deck.length
+              for(let i=0;i<n;i++){
+                const cells=deck[i].cells
+                const answer=id==='listen'?cells[language.value]:id==='builder'?cells[0].split('-')[0]:cells[0]
+                const options=[...document.querySelectorAll(id==='body'?'#diagram button':'#choices button')]
+                const match=b=>(b.dataset.name||b.textContent)===answer
+                check(options.filter(match).length===1 && options.length>=2,'answer')
+                options.find(b=>match(b)===(i!==0)).click()
+                check(options.every(b=>b.disabled),'lock')
+                check(options.find(match).classList.contains('correct'),'key')
+                actions.lastChild.click()
+              }
+              check(score===n-1,'score')
+              actions.firstChild.click()
+              check(deck.length===1 && deck[0]===first,'review')
+              $('#back').click()
+              check($('#term').value===names.at(-1),'restore')
+            }
+          }
+        }""")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.click("#body")
+    assert page.locator("#diagram svg").is_visible()
     assert not errors, errors
     page.close()
 

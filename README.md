@@ -175,8 +175,10 @@ The deployment GitHub Actions workflow is heavily based on GitHub's mixed-party 
 
 ## Learn & Play
 
-Open `/play/` for the move explorer, animation and vocabulary quizzes,
-flashcards and belt challenges. The Kyu Grading Syllabus links directly
+Open `/play/` for the visual dictionary, body map, word builder,
+listening practice, vocabulary quiz, flashcards and belt challenges.
+The first four modes include practice rounds for each collection.
+The Kyu Grading Syllabus links directly
 to each grade using `/play/?kyu=8` through `/play/?kyu=1`. Quiz records
 are stored by mode, language and topic or belt in the current browser.
 
@@ -186,11 +188,37 @@ Edit the original tables to update the quizzes. Quick Reference is excluded.
 Belt challenges remove Mon grade markers from choices and test terminology
 from one syllabus at a time. They do not assess practical grading readiness.
 
-Use exact glossary spellings for movement keys in `assets/play/motion.js`.
-Supply one cue per frame, with the distinguishing pose at index 2.
-Add Swedish and Chinese cues to `assets/play/cues.js`. The joint geometry,
-clothing, details and movement paths are rendered in `drawing.js`.
-Check each illustration with an instructor.
+To maintain the lessons:
+
+- In `assets/play/lessons.js`, match each collection entry to a rōmaji
+  spelling in the glossary. Use `lookup` to disambiguate homonyms. Add
+  its kana to `readings` and an MP3 to `assets/audio/`. Use the lowercase
+  rōmaji without macrons, with separators converted to hyphens, e.g.
+  `Chūdan-zuki` → `chudan-zuki.mp3`. The player requests one clip at a time
+  and uses 0.7× playback for Slow. No installed Japanese voice is required.
+  The bundled clips were synthesized using Open JTalk 1.11 with the
+  [NIT ATR503 M001 voice](https://open-jtalk.sourceforge.net/) v1.05
+  ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), trimmed,
+  normalized and encoded as mono MP3. See the credits in `docs/play.html`.
+  An instructor can replace any recording using the same filename.
+- Add translated diagram notes and word parts in English, Swedish and
+  Chinese. Compound words must end in the matching Japanese suffix and
+  have a unique first part within their family.
+- Edit `assets/play/diagrams.js` for SVG shapes, callouts and footprints.
+  Coordinates are relative to a 480 × 400 view. Footprints illustrate
+  relative positions only. The level bands are approximate.
+- Model selection applies to the body map, target levels, equipment and
+  their quizzes. It defaults to Female and is saved as `wado-play/model`
+  in local storage when available. Model assets in `assets/play/models/`
+  are unmarked square WebPs (1254 × 1254). Front and back views share
+  the same scale. The overlay uses a centered 400 × 400 image with a
+  40-unit left inset. Check both models' anchors and equipment outlines
+  in `diagrams.js` if replacing artwork.
+- Check new diagrams, readings and video references with an instructor.
+  External demos are plain links in `docs/play.html` based on the
+  [Longmont Wado-Kai library](https://longmontwadokai.com/wp/kata-and-basics-videos-kneehigh/).
+  Stance names can be compared with the
+  [Spruce Grove Wado-Kai glossary](https://www.sprucegrovekarate.ca/karate-terminology.html).
 
 For an optional smoke test, install Python Playwright and its Chromium
 browser, then run the following against a local Jekyll preview. Set

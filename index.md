@@ -34,7 +34,3 @@ This site collects basic vocabulary for Karate (Wadō-ryū) beginners.
   </li>
 {%- endfor %}
 </ul>
-
-## Contributing
-
-New articles go under `docs/<section>/`. See `README.md` in the repository for the front matter conventions.
