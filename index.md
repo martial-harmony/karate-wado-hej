@@ -10,6 +10,11 @@ permalink: /
 
 This site collects basic vocabulary for Karate (Wadō-ryū) beginners.
 
+<img src="{{ '/assets/images/karate-welcome.png' | relative_url }}"
+     alt="Ink illustration of a karateka performing a straight punch in front of misty mountains"
+     width="1536" height="1024"
+     style="display: block; width: 100%; max-width: 540px; height: auto; margin: 1.5rem auto;">
+
 ## Sections
 
 <!-- Auto-generated from every page under docs/: top-level pages, then their children, ordered by nav_order. -->
