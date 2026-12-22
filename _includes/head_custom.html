@@ -5,7 +5,12 @@
     if (fs) document.documentElement.setAttribute('data-fs', fs);
   } catch (e) {}
 </script>
-<script src="{{ '/assets/js/vocab-tools.js' | relative_url }}" defer></script>
+{% if page.parent == "Fundamental Terms" or page.permalink contains "/docs/basics/kyu-grading/" %}
+<link rel="stylesheet" href="{{ '/assets/css/vocab-audio.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script src="{{ '/assets/js/vocab-tools.js' | relative_url }}?v={{ site.time | date: '%s' }}"
+        data-audio-base="{{ '/assets/audio/' | relative_url }}"
+        data-credits="{{ '/play/' | relative_url }}#credits" defer></script>
+{% endif %}
 <script src="{{ '/assets/js/font-size.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/back-to-top.js' | relative_url }}" defer></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="{{ '/assets/images/wado-favicon.svg' | relative_url }}">

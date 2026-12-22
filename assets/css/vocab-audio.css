@@ -1,0 +1,71 @@
+/* The first visible translation carries the play button. Keep table semantics. */
+.vocab-table td:has(.vocab-speak) {
+  position: relative;
+  padding-left: 50px;
+  height: 46px;
+}
+.vocab-speak, .vocab-speed {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  color: #155e66;
+  background: #e7f4f3;
+}
+.vocab-speak {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  padding: 0;
+  background: radial-gradient(circle, #e7f4f3 54%, transparent 56%);
+}
+.vocab-speed {
+  padding: .35rem .7rem;
+  border-radius: 1rem;
+  margin-left: auto;
+  font-weight: 600;
+  min-height: 36px;
+}
+.vocab-speak.is-playing, .vocab-speed[aria-pressed=true] {
+  color: white;
+  background: #155e66;
+}
+.vocab-speak:focus-visible, .vocab-speed:focus-visible {
+  outline: 2px solid #177b89;
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .vocab-speak:hover, .vocab-speed:hover { border-color: #155e66; }
+}
+.vocab-feedback { flex-basis: 100%; }
+.vocab-feedback:empty { display: none; }
+.vocab-table td, .vocab-speak { scroll-margin-block: 9rem; }
+@media (prefers-color-scheme: dark) {
+  .vocab-toolbar { color: #fff; }
+}
+@media (max-width: 600px) {
+  .main-content:has(.vocab-toolbar) { padding-bottom: 5rem; }
+  .vocab-toolbar { gap: .2rem .65rem; padding: .45rem .6rem; }
+  .vocab-toolbar__option { min-height: 2.15rem; }
+  table.vocab-table td { gap: .5rem; align-items: center; font-size: .95rem !important; }
+  table.vocab-table td:has(.vocab-speak) {
+    min-height: 48px;
+    height: auto;
+    padding: .3rem 0 .3rem 46px;
+    font-weight: 600;
+  }
+  .vocab-speak { left: -3px; width: 44px; height: 44px; }
+  table.vocab-table td > span { min-width: 0; }
+  table.vocab-comparison td:nth-child(3) { text-align: left; padding-top: .6rem; }
+  table.vocab-comparison td:nth-child(3)::before { display: none; }
+  table.vocab-comparison td:nth-child(2) { border-bottom: 1px solid #8884; }
+}
+@media print {
+  .vocab-toolbar, .vocab-speak { display: none; }
+  .vocab-table td:has(.vocab-speak) { padding-left: .75rem; height: auto; }
+}

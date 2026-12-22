@@ -221,10 +221,26 @@ To maintain the lessons:
   Stance names can be compared with the
   [Spruce Grove Wado-Kai glossary](https://www.sprucegrovekarate.ca/karate-terminology.html).
 
-For an optional smoke test, install Python Playwright and its Chromium
+### Vocabulary table pronunciation
+
+The glossary, Quick Reference and Kyu syllabus tables share the MP3s in
+`assets/audio/`. The speaker follows the first visible language. Selecting
+**Slow audio** sets playback to 0.7× and saves the preference in the browser.
+
+For a new row, use the Romaji cell to name its MP3. Remove `[M]` and trailing
+parentheses with their contents, strip macrons, lowercase the letters and
+replace each run of separators with a hyphen. For example, `Maegeri Ch [M]`
+uses `maegeri-ch.mp3`. Record the full phrase, pronouncing Ch, J and G as
+Chūdan, Jōdan and Gedan, with a pause at each arrow. In Quick Reference
+comparisons, each of the two terms gets its own clip.
+
+### Browser checks
+
+For optional smoke tests, install Python Playwright and its Chromium
 browser, then run the following against a local Jekyll preview. Set
 `CHROMIUM` to an existing browser executable to use that instead.
 
 ```sh
 python _tests/play.py http://localhost:4000/karate-wado-hej/
+python _tests/vocab_audio.py http://localhost:4000/karate-wado-hej/
 ```

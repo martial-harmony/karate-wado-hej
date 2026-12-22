@@ -21,7 +21,7 @@ permalink: /docs/basics/karate-vocabulary/instructor-and-safety/
 | Romaji | English | Svenska | 日本語 | 中文 |
 |---|---|---|---|---|
 | Rirakkusu | Relax | Slappna av | リラックス | 放松 |
-| Rikamanaide | Don't tense up | Spänn dig inte | 力まないで | 不要紧绷 |
+| Rikimanaide | Don't tense up | Spänn dig inte | 力まないで | 不要紧绷 |
 | Shūchū | Focus | Koncentrera dig | 集中 | 集中注意力 |
 | Mae o mite | Look forward | Titta framåt | 前を見て | 看前方 |
 | Senaka o nobashite | Keep your back straight | Håll ryggen rak | 背中を伸ばして | 挺直背部 |
@@ -52,6 +52,6 @@ permalink: /docs/basics/karate-vocabulary/instructor-and-safety/
 | Itami | Pain | Smärta | 痛み | 疼痛 |
 | Sugu yame | Stop immediately | Stanna omedelbart | すぐ止め | 立即停止 |
 | Kyūkei | Water break | Vattenpaus | 休憩 | 休息 |
-| Kōdo | Training intensity | Träningsintensitet | 強度 | 强度 |
+| Kyōdo | Training intensity | Träningsintensitet | 強度 | 强度 |
 | Anzen | Safety | Säkerhet | 安全 | 安全 |
  
